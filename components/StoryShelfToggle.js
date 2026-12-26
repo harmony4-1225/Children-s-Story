@@ -1,0 +1,5 @@
+'use client';
+import {useEffect,useState} from 'react';
+const favKey='dodam-favorites-v1',historyKey='dodam-reading-history-v1';
+function get(key){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+export default function StoryShelfToggle({story}){const [fav,setFav]=useState(false),[message,setMessage]=useState('');useEffect(()=>{setFav(get(favKey).includes(story.id));try{const history=get(historyKey).filter(x=>x!==story.id);localStorage.setItem(historyKey,JSON.stringify([story.id,...history].slice(0,50)))}catch{setMessage('읽기 기록을 저장할 수 없어요.')}},[story.id]);function toggle(){try{const list=get(favKey),next=fav?list.filter(x=>x!==story.id):[story.id,...list.filter(x=>x!==story.id)];localStorage.setItem(favKey,JSON.stringify(next));setFav(!fav);setMessage(fav?'좋아하는 동화에서 뺐어요.':'나의 책장에 담았어요.')}catch{setMessage('책장에 저장할 수 없어요.')}}return <div className="shelf-control"><button type="button" onClick={toggle} aria-pressed={fav}>{fav?'♥ 책장에서 빼기':'♡ 좋아하는 동화 담기'}</button>{message&&<span role="status">{message}</span>}</div>}

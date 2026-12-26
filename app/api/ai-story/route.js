@@ -1,0 +1,11 @@
+import {NextResponse} from 'next/server';
+const ages=['1~3세','4~5세','6~7세','8~9세','10세'];
+const heroes=['토끼','병아리','거북이','다람쥐','별','로봇'];
+const themes=['우정','가족','모험','배려','자연','상상'];
+export async function POST(request){
+ if(process.env.AI_STORY_ENABLED!=='true'||!process.env.OPENAI_API_KEY||!process.env.AI_STORY_ACCESS_CODE)return NextResponse.json({error:'AI 동화 만들기는 운영자 설정 후 이용할 수 있어요.'},{status:503});
+ let data;try{const body=await request.text();if(body.length>2048)throw Error();data=JSON.parse(body)}catch{return NextResponse.json({error:'입력 내용을 확인해 주세요.'},{status:400})}
+ if(!data||!ages.includes(data.age)||!heroes.includes(data.hero)||!themes.includes(data.theme)||typeof data.code!=='string'||data.code.length>128)return NextResponse.json({error:'선택한 내용을 확인해 주세요.'},{status:400});
+ if(data.code!==process.env.AI_STORY_ACCESS_CODE)return NextResponse.json({error:'보호자 이용 코드가 맞지 않아요.'},{status:403});
+ try{const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${process.env.OPENAI_API_KEY}`},body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:'당신은 어린이를 위한 한국어 동화 작가입니다. 연령에 맞는 따뜻하고 상상력 있는 독창적인 이야기를 만드세요. 잔혹함과 위험한 행동을 미화하지 말고, 개인정보와 실제 어린이의 이름을 요구하지 마세요. 1~3세는 매우 간단히, 다른 연령은 이해하기 쉬운 문장으로 작성하세요. 반드시 JSON 객체만 출력하고 형식은 {"title":"제목","pages":["첫 장","둘째 장","셋째 장"]} 입니다. 각 장은 1~3문장입니다.',input:`연령: ${data.age}\n주인공: ${data.hero}\n주제: ${data.theme}`,max_output_tokens:650})});if(!response.ok)throw Error('provider');const result=await response.json();const text=(result.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('').trim();const cleaned=text.replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');const parsed=JSON.parse(cleaned);if(typeof parsed.title!=='string'||!parsed.title.trim()||parsed.title.length>80||!Array.isArray(parsed.pages)||parsed.pages.length<2||parsed.pages.length>6||parsed.pages.some(p=>typeof p!=='string'||!p.trim()||p.length>1000))throw Error('invalid');return NextResponse.json({story:{title:parsed.title.trim(),pages:parsed.pages.map(p=>p.trim())}})}catch{return NextResponse.json({error:'지금은 이야기를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'},{status:502})}
+}

@@ -1,0 +1,4 @@
+'use client';
+import {useState} from 'react';
+import {quizzes} from '../lib/quizzes';
+export default function Quiz({storyId}){const questions=quizzes[storyId];const [selected,setSelected]=useState({});if(!questions)return null;return <section className="quiz-box" aria-labelledby="quiz-heading"><span className="eyebrow">이야기를 떠올려요</span><h2 id="quiz-heading">🌟 동화 퀴즈</h2><p>틀려도 괜찮아요. 그림과 이야기를 떠올리며 다시 골라 보세요.</p>{questions.map((q,i)=><fieldset className="quiz-question" key={q.question}><legend>{i+1}. {q.question}</legend>{q.options.map((option,j)=><button type="button" className="quiz-choice" key={option} aria-pressed={selected[i]===j} onClick={()=>setSelected({...selected,[i]:j})}>{option}</button>)}{selected[i]!==undefined&&<p role="status">{selected[i]===q.answer?'잘 골랐어요! '+q.explanation:'괜찮아요. 이야기를 떠올리며 다시 골라 볼까요?'}</p>}</fieldset>)}<button className="quiz-reset" type="button" onClick={()=>setSelected({})}>다시 풀기</button></section>}
