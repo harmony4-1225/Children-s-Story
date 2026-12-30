@@ -38,3 +38,4 @@ body{background:#fff}
 .story-video{margin:0 0 22px;padding:18px;background:#fff9ed;border:1px solid #f0e7d2;border-radius:20px}
 .story-video h2{margin:0 0 12px;font-size:18px;color:#385d46}
 .story-video video{display:block;width:100%;max-height:560px;border-radius:12px;background:#111;object-fit:contain}
+.story-video p{margin:10px 0 0;color:#6f8070;font-size:13px}
